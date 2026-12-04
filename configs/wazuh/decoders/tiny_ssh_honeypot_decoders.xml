@@ -1,0 +1,19 @@
+<decoder name="tiny-ssh-honeypot">
+    <program_name type="pcre2">^tiny-ssh-honeypot(?:\[\d+\])?$</program_name>
+</decoder>
+
+<decoder name="tiny-ssh-honeypot-login">
+    <parent>tiny-ssh-honeypot</parent>
+    <use_own_name>true</use_own_name>
+    <prematch type="pcre2">^\[.*login attempt for user:</prematch>
+    <regex type="pcre2">^\[([0-9.]+):(\d+) =\x3E ([0-9.]+):(\d+)\]: login attempt for user: (\S+) \(password:</regex>
+    <order>srcip,srcport,dstip,dstport,srcuser</order>
+</decoder>
+
+<decoder name="tiny-ssh-honeypot-scan">
+    <parent>tiny-ssh-honeypot</parent>
+    <use_own_name>true</use_own_name>
+    <prematch type="pcre2">^\[.*did not receive identification string</prematch>
+    <regex type="pcre2">^\[([0-9.]+):(\d+) =\x3E ([0-9.]+):(\d+)\]: did not receive identification string</regex>
+    <order>srcip,srcport,dstip,dstport</order>
+</decoder>

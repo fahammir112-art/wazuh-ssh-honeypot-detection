@@ -1,0 +1,22 @@
+<group name="local,syslog,">
+
+  <rule id="100010" level="7">
+    <decoded_as>tiny-ssh-honeypot-login</decoded_as>
+    <description>Tiny SSH Honeypot: SSH login attempt detected</description>
+    <group>authentication_failed,ssh,honeypot,</group>
+  </rule>
+
+  <rule id="100011" level="5">
+    <decoded_as>tiny-ssh-honeypot-scan</decoded_as>
+    <description>Tiny SSH Honeypot: SSH identification string missing</description>
+    <group>reconnaissance,ssh,honeypot,</group>
+  </rule>
+
+  <rule id="100012" level="10" frequency="5" timeframe="60">
+    <if_matched_sid>100010</if_matched_sid>
+    <same_srcip />
+    <description>Tiny SSH Honeypot: Possible SSH brute-force activity from $(srcip)</description>
+    <group>authentication_failed,ssh,honeypot,brute_force,</group>
+  </rule>
+
+</group>
