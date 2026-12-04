@@ -17,12 +17,50 @@ A lab-based cybersecurity project integrating a lightweight SSH honeypot with Wa
 ## 2. Lab Architecture
 
 ```mermaid
-flowchart LR
-    K[Kali Linux VM<br/>Simulated SSH activity] -->|SSH to port 2222| H[Ubuntu VM<br/>Tiny SSH Honeypot]
-    H -->|Syslog / journald events| A[Wazuh Agent]
-    A -->|Collected events| M[Wazuh Manager<br/>Custom decoders and rules]
-    M --> I[Wazuh Indexer]
-    I --> D[Wazuh Dashboard<br/>Alert investigation]
+flowchart TB
+    subgraph LAB["Isolated VirtualBox Host-Only Network"]
+        K["Kali Linux VM<br/>Attacker / Test Client<br/>192.168.56.102"]
+        H["Ubuntu VM<br/>Tiny SSH Honeypot<br/>192.168.56.101:2222"]
+        K -->|"SSH login attempts<br/>TCP 2222"| H
+    end
+
+    H -->|"Syslog events"| J["Ubuntu journald<br/>Passwords redacted"]
+
+    subgraph WAZUH["Wazuh SIEM — Docker on Ubuntu"]
+        A["Wazuh Agent<br/>Journald log collection"]
+        M["Wazuh Manager<br/>Event analysis"]
+        D["Custom Decoders<br/>Login and scan parsing"]
+        R["Custom Detection Rules"]
+        R1["Rule 100010<br/>SSH login attempt"]
+        R2["Rule 100011<br/>Missing SSH identification"]
+        R3["Rule 100012<br/>5 login events from same IP<br/>within 60 seconds"]
+
+        A --> M
+        M --> D
+        D --> R
+        R --> R1
+        R --> R2
+        R --> R3
+    end
+
+    J --> A
+
+    R1 --> AL["Generated Security Alerts"]
+    R2 --> AL
+    R3 --> AL
+
+    AL --> I["Wazuh Indexer"]
+    I --> DASH["Wazuh Dashboard<br/>Windows Host Browser<br/>https://localhost"]
+
+    classDef attacker fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+    classDef honeypot fill:#dcfce7,stroke:#16a34a,color:#14532d
+    classDef detection fill:#fef3c7,stroke:#d97706,color:#78350f
+    classDef dashboard fill:#ede9fe,stroke:#7c3aed,color:#4c1d95
+
+    class K attacker
+    class H,J honeypot
+    class D,R,R1,R2,R3,AL detection
+    class DASH,I dashboard
 ```
 
 ### Lab Network
